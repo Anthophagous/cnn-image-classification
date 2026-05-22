@@ -1,34 +1,11 @@
-"""
-model.py
---------
-CNN architecture for image tile classification.
 
-Design notes
-------------
-- Three convolutional blocks (Conv → BN → ReLU → MaxPool) progressively
-  extract spatial features from 32×32 input tiles.
-- Batch normalisation stabilises training and reduces sensitivity to learning rate.
-- Dropout (p=0.5) before the final layer guards against overfitting on small datasets.
-- The classifier head is intentionally kept simple so the convolutional backbone
-  does the heavy lifting — a pattern that transfers well to medical imaging tasks.
-"""
 
 import torch
 import torch.nn as nn
 
 
 class TileClassifierCNN(nn.Module):
-    """
-    CNN for classifying small image tiles (32×32 RGB).
-
-    Architecture
-    ------------
-    Input:  (N, 3, 32, 32)
-    Block 1: Conv(3→32, 3×3) → BN → ReLU → MaxPool(2×2)  →  (N, 32, 16, 16)
-    Block 2: Conv(32→64, 3×3) → BN → ReLU → MaxPool(2×2) →  (N, 64,  8,  8)
-    Block 3: Conv(64→128, 3×3) → BN → ReLU → MaxPool(2×2) → (N, 128, 4,  4)
-    Flatten → FC(2048→256) → ReLU → Dropout(0.5) → FC(256→num_classes)
-    """
+    
 
     def __init__(self, num_classes: int = 10):
         super().__init__()
