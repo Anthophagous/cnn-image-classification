@@ -1,21 +1,3 @@
-"""
-train.py
---------
-End-to-end training script for TileClassifierCNN.
-
-Usage
------
-    python src/train.py                        # train with defaults
-    python src/train.py --epochs 30 --lr 0.001
-
-The script:
-  1. Downloads CIFAR-10 automatically (≈170 MB, one-time)
-  2. Applies data augmentation to the training set
-  3. Trains with Adam + cosine LR annealing
-  4. Saves the best checkpoint to checkpoints/best_model.pth
-  5. Saves a loss/accuracy plot to results/training_curves.png
-"""
-
 import argparse
 import os
 import time
@@ -139,16 +121,16 @@ def save_curves(history: dict, save_path: str):
 
 
 def train(args):
-    # ── Device ────────────────────────────────────────────────────────────────
+  
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     print(f"Using device: {device}")
 
-    # ── Dirs ──────────────────────────────────────────────────────────────────
+   
     os.makedirs("checkpoints", exist_ok=True)
     os.makedirs("results",     exist_ok=True)
     os.makedirs("data",        exist_ok=True)
 
-    # ── Data ──────────────────────────────────────────────────────────────────
+  
     print("\nLoading data...")
     train_loader, val_loader, test_loader = get_dataloaders(
         "data", batch_size=args.batch_size
@@ -157,16 +139,16 @@ def train(args):
           f"Val batches: {len(val_loader)} | "
           f"Test batches: {len(test_loader)}")
 
-    # ── Model ─────────────────────────────────────────────────────────────────
+   
     model = TileClassifierCNN(num_classes=10).to(device)
     print(f"\nModel parameters: {sum(p.numel() for p in model.parameters() if p.requires_grad):,}")
 
-    # ── Optimiser & scheduler ─────────────────────────────────────────────────
+   
     criterion = nn.CrossEntropyLoss()
     optimizer = torch.optim.Adam(model.parameters(), lr=args.lr, weight_decay=1e-4)
     scheduler = CosineAnnealingLR(optimizer, T_max=args.epochs)
 
-    # ── Training loop ─────────────────────────────────────────────────────────
+  
     history = {"train_loss": [], "train_acc": [], "val_loss": [], "val_acc": []}
     best_val_acc = 0.0
     print()
@@ -200,13 +182,13 @@ def train(args):
             }, "checkpoints/best_model.pth")
             print(f"           ✓ New best val acc: {val_acc:.3f} — checkpoint saved")
 
-    # ── Final test evaluation ─────────────────────────────────────────────────
+  
     checkpoint = torch.load("checkpoints/best_model.pth", map_location=device)
     model.load_state_dict(checkpoint["model_state"])
     test_loss, test_acc = run_epoch(model, test_loader, criterion, None, device, training=False)
     print(f"\nTest accuracy (best checkpoint, epoch {checkpoint['epoch']}): {test_acc:.4f}")
 
-    # ── Save curves ───────────────────────────────────────────────────────────
+
     save_curves(history, "results/training_curves.png")
 
 
