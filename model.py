@@ -1,5 +1,3 @@
-
-
 import torch
 import torch.nn as nn
 
@@ -54,7 +52,7 @@ if __name__ == "__main__":
     print(model)
     print(f"\nTrainable parameters: {count_parameters(model):,}")
 
-    # Quick shape check
+  
     dummy = torch.zeros(4, 3, 32, 32)
     out = model(dummy)
     print(f"Input shape:  {dummy.shape}")
